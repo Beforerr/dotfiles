@@ -1,0 +1,14 @@
+{
+  "allowNonWorkspaceAccess": true,
+  "statusLine": {
+    "type": "command",
+    "command": "sh ~/.claude/statusline-command.sh",
+    "enabled": true
+  },
+  "trustedWorkspaces": [
+    "/Users/zijin",
+    "/Users/zijin/src/JuliaSpacePhysics/PlasmaPopulations.jl",
+    "/Users/zijin/projects/themis_tds",
+    "/Users/zijin/.local/share/chezmoi"
+  ]
+}
