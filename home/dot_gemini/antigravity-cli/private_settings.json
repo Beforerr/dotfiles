@@ -1,5 +1,14 @@
 {
   "allowNonWorkspaceAccess": true,
+  "permissions": {
+    "allow": [
+      "command(typst)",
+      "command(/Users/zijin/.local/bin/claude)",
+      "command(head)",
+      "command(/opt/homebrew/bin/codex)",
+      "command(claude)"
+    ]
+  },
   "statusLine": {
     "type": "command",
     "command": "sh ~/.claude/statusline-command.sh",
@@ -9,6 +18,8 @@
     "/Users/zijin",
     "/Users/zijin/src/JuliaSpacePhysics/PlasmaPopulations.jl",
     "/Users/zijin/projects/themis_tds",
-    "/Users/zijin/.local/share/chezmoi"
+    "/Users/zijin/.local/share/chezmoi",
+    "/Users/zijin/projects/themis_tds/importance",
+    "/Users/zijin/src/JuliaSpacePhysics"
   ]
 }

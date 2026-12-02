@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# typst-figures PAPER.typ [OUT.zip]
+#
+# Bundle a Typst paper's figures for sharing. OUT.zip (default PAPER-figures.zip beside PAPER) holds
+#   figures.pdf  every figure and table with its caption, one per page, numbered and cross-referenced as in the paper
+#   figN[a-z].*  the image files of figure N as included (subfigures lettered), plus a sibling .png of a PDF source if one exists
+# Project root (for root-relative "/..." paths in the paper): $TYPST_ROOT, default /.
+set -euo pipefail
+
+[[ $# -ge 1 && -f $1 ]] || { sed -n 2,9p "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+paper=$(realpath "$1")
+dir=$(dirname "$paper")
+out=${2:-$dir/$(basename "$paper" .typ)-figures.zip}
+[[ $out == /* ]] || out=$PWD/$out
+root=$(realpath "${TYPST_ROOT:-/}")
+root=${root%/}
+[[ $paper == "$root"/* ]] || { echo "PAPER is outside TYPST_ROOT=$root" >&2; exit 1; }
+main=${paper#"$root"}
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/figures"
+
+# Keep figures; headings and bibliography stay (hidden) so references in captions resolve.
+# The paper's own set rules are lost with its style wrappers; restore those that affect numbering.
+cat <<TYP | typst compile --root "${root:-/}" - "$tmp/figures/figures.pdf"
+#set heading(numbering: "1.")
+#show heading: none
+#show bibliography: none
+#show figure: it => it + pagebreak(weak: true)
+#let keep(c) = {
+  let f = c.func()
+  if f in (figure, heading, bibliography) { c }
+  else if c.has("child") { keep(c.child) }
+  else if c.has("children") { c.children.map(keep).join() }
+}
+#keep(include "$main")
+TYP
+
+# Image sources per figure, in order. Paths are relative to the file holding the figure; assumed to be PAPER's directory.
+typst eval --root "${root:-/}" --in "$paper" --format json \
+  'query(figure.where(kind: image)).map(it => it.body)' |
+  jq -r 'to_entries[] | .key as $i | [.value | .. | objects | select(.func == "image") | .source | strings]
+         | if length > 1 then to_entries[] | "\($i + 1)\([.key + 97] | implode)\t\(.value)" else .[] | "\($i + 1)\t\(.)" end' |
+  while IFS=$'\t' read -r n src; do
+    case $src in /*) path=$root$src ;; *) path=$dir/$src ;; esac
+    ext=${src##*.}
+    cp "$path" "$tmp/figures/fig$n.$ext"
+    if [[ $ext == pdf && -f ${path%.pdf}.png ]]; then cp "${path%.pdf}.png" "$tmp/figures/fig$n.png"; fi
+  done
+
+rm -f "$out"
+(cd "$tmp" && zip -qr "$out" figures)
+echo "$out"
+unzip -Z1 "$out" | grep -v '/$' | sed 's|^figures/|  |'
