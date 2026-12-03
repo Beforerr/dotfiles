@@ -53,6 +53,14 @@
     "caveman-review": "off",
     "claude-api": "off",
     "dataviz": "off",
-    "plugin-authoring": "off"
+    "plugin-authoring": "off",
+    "fewer-permission-prompts": "off",
+    "init": "off",
+    "loop": "off",
+    "run": "off",
+    "security-review": "off",
+    "simplify": "name-only",
+    "schedule": "name-only",
+    "update-config": "name-only"
   }
 }

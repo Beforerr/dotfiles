@@ -9,9 +9,6 @@
   "model": "claude-fable-5-2[1m]",
   "skillOverrides": {
     "claude-in-chrome": "off",
-    "security-review": "off",
-    "loop": "off",
-    "fewer-permission-prompts": "off",
     "anthropic-skills:my-writing-style": "off",
     "anthropic-skills:setup-writing-style": "off",
     "anthropic-skills:pdf": "off",
