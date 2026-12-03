@@ -87,8 +87,12 @@ alias csy="CLAUDE_CONFIG_DIR=~/.claude-wsy claude --dangerously-skip-permissions
 alias cwk="CLAUDE_CONFIG_DIR=~/.claude-zwk claude --dangerously-skip-permissions"
 
 # Antigravity CLI
-alias agyl="agy --agent lean --dangerously-skip-permissions"
-alias agylc="agy --agent lean --dangerously-skip-permissions -c"
+agyl() {
+  local s
+  s=$(jq -nc --arg p "$PWD" --arg r "${PWD:A}" '{trustedWorkspaces:([$p,$r]|unique)}')
+  agy --agent lean --dangerously-skip-permissions --settings "$s" "$@"
+}
+alias agylc="agyl -c"
 
 _headroom_up() {
   local url=http://127.0.0.1:8787/livez

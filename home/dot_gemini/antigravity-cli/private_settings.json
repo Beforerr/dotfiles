@@ -6,7 +6,8 @@
       "command(/Users/zijin/.local/bin/claude)",
       "command(head)",
       "command(/opt/homebrew/bin/codex)",
-      "command(claude)"
+      "command(claude)",
+      "command(jj show)"
     ]
   },
   "statusLine": {
@@ -21,6 +22,8 @@
     "/Users/zijin/.local/share/chezmoi",
     "/Users/zijin/projects/themis_tds/importance",
     "/Users/zijin/src/JuliaSpacePhysics",
-    "/Users/zijin/.local/share/chezmoi/home/dot_agents/skills/manuscript"
+    "/Users/zijin/.local/share/chezmoi/home/dot_agents/skills/manuscript",
+    "/Users/zijin/.gemini/config",
+    "/Users/zijin/src/JuliaSpacePhysics/SpaceDataModel.jl"
   ]
 }
