@@ -1,7 +1,7 @@
 - PR fixes: amend the commit being fixed rather than appending fixup commits; history should read as intended changes, not the path to it.
 - Altitude: fixes root causes at the right depth rather than patching symptoms with fragile bandaids. Special cases layered on shared infrastructure are a sign the fix isn't deep enough — prefer simpler, more general change to underlying mechanism over adding special cases.
 - Docs audience is agents reading files cold. `README.md` is the usage reference; keep its API list in sync with exports. Docstrings only for what README doesn't cover; never restate.
-- Add a fragment under `changelog.d/` only when someone upgrading from the last release would need to change calling code, revisit results, or learn about a new public capability. For fixes, include the affected behavior and who should revisit their work. Fold follow-up fixes to unreleased work into its existing fragment if the release note changes. Merge fragments into `CHANGELOG.md` at release.
+- Changelog: Record what changes callers' code or results on upgrade. Each change adds its own file under `changelog.d/`, kept current until release; only the release folds fragments into `CHANGELOG.md`.
 - Upstream hubs, where a change can break dependents:
   - SpaceDataModel, GeoCotrans, CommonDataFormat, CDFDatasets, Madrigal. Dependents: `grep -l '^<Pkg> = ' */Project.toml */test/Project.toml */docs/Project.toml`.
   - `actions`: shared CI/docs workflows used by nearly every repo.
