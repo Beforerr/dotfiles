@@ -2,7 +2,7 @@
 name: lean
 description: Lean trusted daily-driver agent with core file, shell, web, and subagent tools; omits swarm, workflow, schedule, and built-in guide overhead.
 mainAgent: true
-subagent: false
+subagent: true
 commandExecutionPolicy: eager
 tools:
   - read_file

@@ -1,5 +1,6 @@
 {
   "allowNonWorkspaceAccess": true,
+  "model": "Gemini 4 Neon (Medium)",
   "permissions": {
     "allow": [
       "command(typst)",
@@ -24,6 +25,8 @@
     "/Users/zijin/src/JuliaSpacePhysics",
     "/Users/zijin/.local/share/chezmoi/home/dot_agents/skills/manuscript",
     "/Users/zijin/.gemini/config",
-    "/Users/zijin/src/JuliaSpacePhysics/SpaceDataModel.jl"
+    "/Users/zijin/src/JuliaSpacePhysics/SpaceDataModel.jl",
+    "/Users/zijin/src/JuliaSpacePhysics/GeoCotrans.jl",
+    "/Users/zijin/Library/CloudStorage/Box-Box/trips"
   ]
 }
