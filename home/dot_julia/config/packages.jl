@@ -31,6 +31,8 @@ Pkg.add([
     "Autoloads",
 ])
 
+Pkg.add(url="https://github.com/Beforerr/CompactStackTraces.jl")
+
 # REPL autoloads (`pkg> autoloads status`); Test and other stdlibs autoload by default.
 using Autoloads
 Autoloads.add([
@@ -38,6 +40,7 @@ Autoloads.add([
     "BenchmarkTools",
     "Chairmarks",
     "CodeTracking",
+    "https://github.com/Beforerr/CompactStackTraces.jl",
     "DispatchDoctor",
     "TestItems",
 ])
