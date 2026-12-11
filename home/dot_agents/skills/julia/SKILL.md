@@ -3,24 +3,20 @@ name: julia
 description: Read this skill once before first `julia` command for test invocation, Revise, package conventions, performance tuning.
 ---
 
-- Global: `Revise`; `Chairmarks` (concise `display(@b rand(1000) sort)`); `CodeTracking` (`@code_string f(x)`);
-  `ReferenceRevision` (`head = open_process(rev = "HEAD"); head.func()`); `JET`;
-  `DispatchDoctor` (inference loss: `@stable default_mode="warn" begin … end` around suspects, call once).
+- Global: `Revise`; `Chairmarks` (concise `display(@b rand(1000) sort)`); `JET`.
 - Fresh checkouts (clone, worktree, jj workspace...) have no Manifest: `Pkg.instantiate()` before `using`.
 - Minimize rounds. Use `repld` when calls reuse state: slow setup, or exploration where each query builds on the last. Fresh process (julia --project=… script.jl or repld --fresh) when the check needs one.
 - Tests: `just -g julia fast-test [regex]` (repld-backed; regex matches `@testitem`/`@testset` names; prints only the summary and capped failure blocks; full output goes to the log path printed last). Ad-hoc: `TestItemRunner.run_tests(pkgdir)`; `@run_package_tests` scans `..` of the calling file.
   `@testset` files only — one file / line range: `testrunner [--project=test --] test/foo.jl "testset name" L10:20 ':(@test f(x_) == y_)'` (`--json` for structured results).
-  Load latency: `just -g julia time-import` (`time-import-compare [rev]` vs a revision); invalidations: `just -g julia snoop`.
   No need to overcautiously check compat lower bounds or other Julia versions.
 - Don't over-narrow signatures; users bring their own types.
 
 ## Performance
 
-- One call's hot spots: `[repld] julia --project=… ~/scripts/profile.jl '<setup>' '<expr>' [focus-regex] [top] [lines-regex]` prints `@b`, per-frame inclusive/self %, time and allocations by source line (innermost frame in a file matching `lines-regex`, default any outside Base/stdlib), and JET runtime-dispatch sites.
-- Profile line attribution inside inlined code misleads (both ways): A/B-benchmark speedups that cost readability before keeping them.
-- `@b` on literal arguments constant-folds; interpolate non-constant values.
-- Generic Base calls (broadcast, reductions, `tr`, folds over tuples) carry a few ns of fixed overhead; on tiny arrays in hot loops that rivals the math, so write explicit loops there.
-- `abs(::Complex)` is `hypot` (range-safe, slow); `sqrt(abs2(z))` when magnitudes are known bounded.
+- Hot spots: `[repld] julia --project=… ~/scripts/profile.jl '<setup>' '<expr>' [focus-regex] [top] [lines-regex]` prints `@b`, per-frame inclusive/self %, time and allocations by source line (innermost frame matching `lines-regex`, default outside Base/stdlib), and JET runtime-dispatch sites.
+- Load latency & invalidations: `just -g julia time-import` (`time-import-compare [rev]` vs a revision); `just -g julia snoop`.
+- Profile line attribution inside inlined code misleads (both ways): A/B-benchmark at realistic sizes before keeping changes that hurt readability.
+- Weigh runtime wins against TTFX and invalidations: specialize hot kernels, not cold paths.
 
 ## repld
 

@@ -43,7 +43,7 @@ servedocs:
 
 [no-cd]
 snoop:
-    #!/usr/bin/env -S julia --threads=auto --project=. --startup-file=no -i
+    #!/usr/bin/env -S julia --threads=auto --project=. --startup-file=no
     using SnoopCompileCore, TOML
     pkg_name = Symbol(TOML.parsefile("Project.toml")["name"])
     invs = @eval @snoop_invalidations using $pkg_name
@@ -63,7 +63,7 @@ snoop:
     for (n, t) in counts
         println("[", lpad(n, 5), "] ", t.method)
     end
-    println("Total: ", sum(first.(counts)))
+    println("Total: ", sum(first, counts; init = 0))
 
 [no-cd]
 new-package name dir="~/.julia/dev":
@@ -121,12 +121,40 @@ _test runner filter flags:
         tail -n 40 "$log" | cut -c1-300
     fi
     if [ $s -ne 0 ]; then
-        awk '/(Error During Test|Test Failed|JET-test failed) at /{p=1; n=0; st=0; fr=0; print "•"}
-            p && (/^[[:space:]]*$/ || /^Test Summary/) {p=0}
+        pwd_tilde="~${PWD#$HOME}"
+        awk -v pwd="$PWD/" -v pwdt="$pwd_tilde/" '
+            function strip_lit(s, lit,    i) {
+                while ((i = index(s, lit)) > 0) s = substr(s, 1, i - 1) substr(s, i + length(lit))
+                return s
+            }
+            /(Error During Test|Test Failed|JET-test failed) at / {
+                p=1; n=0; st=0; fr=0; skip=0; print "•"
+            }
+            p && (/^[[:space:]]*$/ || /^Test Summary/) { p=0 }
             p {
-                if (/Stacktrace:/) st=1; else if (st && /^[[:space:]]*\[[0-9]+\]/ && ++fr > 6) next
-                if (++n > 40) {p=0; print "  …"; next}
-                print substr($0, 1, 300)
+                if (/Stacktrace:/) { st=1; skip=0 }
+                else if (st) {
+                    if (/^[[:space:]]*([┌├└│][[:space:]]*)?\[[0-9]+\]/) {
+                        if (++fr > 6) {
+                            if (!skip) print "    …"
+                            skip=1; next
+                        }
+                        skip=0
+                    } else if (skip) {
+                        next
+                    }
+                }
+                if (++n > 30) { p=0; print "  …"; next }
+                line = strip_lit(strip_lit($0, pwd), pwdt)
+                gsub(/~\/\.julia\/juliaup\/[^ ]*\/share\/julia\/stdlib\/v[0-9.]+\//, "stdlib/", line)
+                gsub(/~\/\.julia\/juliaup\/[^ ]*\/share\/julia\/base\//, "base/", line)
+                if (match(line, /~\/\.julia\/packages\/[^\/]+\/[^\/]+\//)) {
+                    seg = substr(line, RSTART, RLENGTH)
+                    sub(/^~\/\.julia\/packages\//, "", seg)
+                    sub(/\/[^\/]+\/$/, "/", seg)
+                    line = substr(line, 1, RSTART - 1) seg substr(line, RSTART + RLENGTH)
+                }
+                print substr(line, 1, 240)
             }' "$log"
     fi
     echo "full log: $log"; exit $s
