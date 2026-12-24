@@ -2,8 +2,7 @@
   "permissions": {
     "deny": [
       "AskUserQuestion"
-    ],
-    "defaultMode": "dontAsk"
+    ]
   },
   "model": "opus",
   "skillOverrides": {

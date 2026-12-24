@@ -1,6 +1,6 @@
 {
   "allowNonWorkspaceAccess": true,
-  "model": "Gemini Neon (High)",
+  "model": "Gemini Neon (Medium)",
   "permissions": {
     "allow": [
       "command(typst)",
