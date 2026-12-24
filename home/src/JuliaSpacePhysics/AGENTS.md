@@ -1,11 +1,12 @@
 - PR fixes: amend the commit being fixed rather than appending fixup commits; history should read as intended changes, not the path to it.
 - Altitude: fixes root causes at the right depth rather than patching symptoms with fragile bandaids. Special cases layered on shared infrastructure are a sign the fix isn't deep enough — prefer simpler, more general change to underlying mechanism over adding special cases.
-- Docs audience is agents reading files cold. `README.md` is the usage reference; keep its API list in sync with exports. Docstrings only for what README doesn't cover; never restate.
+- Docs audience is agents reading files cold. `README.md` is the usage reference. Docstrings only for what README doesn't cover; never restate.
+- Public API & breaking changes: only documented usage (`README.md`, docstrings, exports) is promised (not struct concreteness, type parameters, or undocumented fields).
 - Changelog: Use `changelog.d/` for changes worth mentioning at release. Merge fragments into `CHANGELOG.md` at release.
 - Upstream hubs, where a change can break dependents:
   - SpaceDataModel, GeoCotrans, CommonDataFormat, CDFDatasets, Madrigal. Dependents: `grep -l '^<Pkg> = ' */Project.toml */test/Project.toml */docs/Project.toml`.
-  - `actions`: shared CI/docs workflows used by nearly every repo.
-  - `juliaspacephysics.github.io`: Quarto site whose tutorials execute several packages, so API changes can break its build.
+  - `actions`: shared reusable CI/docs workflows.
+  - `juliaspacephysics.github.io`: its tutorials execute several packages, so API changes can break its build.
 - `~/.julia/dev/<Pkg>` symlinks here, so envs that `dev` a package load whatever its checkout is on.
 - Once work lands on `main`, abandon leftover commits and bookmarks; rebase remaining unlanded commits onto `main` if conflict-free, and move touched checkouts there.
 - jj: when tasks' edits are done, `jj desc` with conventional-commit style, terse.

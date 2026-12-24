@@ -17,6 +17,7 @@ description: Read this skill once before first `julia` command for test invocati
 - Load latency & invalidations: `just -g julia time-import` (`time-import-compare [rev]` vs a revision); `just -g julia snoop`.
 - Profile line attribution inside inlined code misleads (both ways): A/B-benchmark at realistic sizes before keeping changes that hurt readability.
 - Weigh runtime wins against TTFX and invalidations: specialize hot kernels, not cold paths.
+- TTFX: reduce compilation (invalidations, overspecialization, inference cost); don't add/expand `PrecompileTools` unless structural fixes plateau.
 
 ## repld
 

@@ -24,6 +24,7 @@ groups:
     - ~/.julia/dev/*
   src:
     - ~/src/Beforerr/repld
+    - ~/src/Beforerr/CompactStackTraces.jl
     - ~/src/Beforerr/beforerr_dev
     - ~/src/Beforerr/workflows
     - ~/src/Beforerr/Beforerr.m
@@ -71,6 +72,9 @@ trees:
     url: "https://github.com/JuliaPlasma/ChargedParticles.jl"
   ~/.julia/dev/PermuteArgs:
     url: "https://github.com/Beforerr/PermuteArgs.jl"
+  ~/src/Beforerr/CompactStackTraces.jl:
+    url: https://github.com/Beforerr/CompactStackTraces.jl
+  ~/.julia/dev/CompactStackTraces: {symlink: ~/src/Beforerr/CompactStackTraces.jl}
   ~/src/Beforerr/repld:
     url: https://github.com/Beforerr/repld
   /opt/homebrew/Library/Taps/beforerr/homebrew-beforerr:

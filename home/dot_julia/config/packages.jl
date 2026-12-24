@@ -31,7 +31,8 @@ Pkg.add([
     "Autoloads",
 ])
 
-Pkg.add(url="https://github.com/Beforerr/CompactStackTraces.jl")
+cst = expanduser("~/.julia/dev/CompactStackTraces")
+Pkg.develop(path=cst)
 
 # REPL autoloads (`pkg> autoloads status`); Test and other stdlibs autoload by default.
 using Autoloads
@@ -40,7 +41,7 @@ Autoloads.add([
     "BenchmarkTools",
     "Chairmarks",
     "CodeTracking",
-    "https://github.com/Beforerr/CompactStackTraces.jl",
+    cst,
     "DispatchDoctor",
     "TestItems",
 ])
