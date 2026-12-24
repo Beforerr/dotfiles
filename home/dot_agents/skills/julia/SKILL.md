@@ -9,7 +9,7 @@ description: Read this skill once before first `julia` command for test invocati
 - Tests: `just -g julia fast-test [regex]` (repld-backed; regex matches `@testitem`/`@testset` names; prints only the summary and capped failure blocks; full output goes to the log path printed last). Ad-hoc: `TestItemRunner.run_tests(pkgdir)`; `@run_package_tests` scans `..` of the calling file.
   `@testset` files only — one file / line range: `testrunner [--project=test --] test/foo.jl "testset name" L10:20 ':(@test f(x_) == y_)'` (`--json` for structured results).
   No need to overcautiously check compat lower bounds or other Julia versions.
-- Don't over-narrow signatures; users bring their own types.
+- Don't over-narrow signatures — let user types work passively, without bending design or taxing the common path.
 
 ## Performance
 
