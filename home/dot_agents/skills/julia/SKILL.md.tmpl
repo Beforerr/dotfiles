@@ -20,5 +20,13 @@ description: Read this skill once before first `julia` command for test invocati
 - TTFX: reduce compilation (invalidations, overspecialization, inference cost); don't add/expand `PrecompileTools` unless structural fixes plateau.
 
 ## repld
+{{- $repld := joinPath .chezmoi.homeDir "src/Beforerr/repld/skills/repld" }}
+{{- if stat $repld }}
 
-!`cat ~/.agents/skills/repld/SKILL.md ~/.agents/skills/repld/references/julia.md`
+{{ regexReplaceAll "(?s)^---.*?---\n+" (include (joinPath $repld "SKILL.md")) "" | trim }}
+
+{{ include (joinPath $repld "references/julia.md") | trim }}
+{{- else }}
+
+Also read `~/.agents/skills/repld/SKILL.md` and `~/.agents/skills/repld/references/julia.md`.
+{{- end }}
