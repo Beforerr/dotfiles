@@ -15,3 +15,8 @@ auto-track-bookmarks = "* ~ gh-pages"
 
 [remotes.fork]
 auto-track-bookmarks = "* ~ gh-pages"
+
+[aliases]
+# Rebase unlanded work onto trunk. The children(...) filter skips branches with
+# their own root (assets, gh-pages), which a plain roots() would drag along.
+sync = ["rebase", "-s", "roots(trunk()..mutable()) & children(root()..trunk())", "-d", "trunk()"]
