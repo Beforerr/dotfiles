@@ -7,7 +7,8 @@
 # Activity time t = max(last agent jj op, newest dirty-file mtime): agents edit
 # files long before their next jj command. Fetch/import ops are ours, not agents'.
 # Fetch and CI/PR lookups are slow, so they run in the background and land in
-# $cache for a later refresh; Orca, CI and PRs are only queried for repos with work.
+# $cache for a later refresh; fetches pause on battery and stagger on AC.
+# Orca, CI and PRs are only queried for repos with work.
 export PATH=$HOME/.cargo/bin:/opt/homebrew/bin:/usr/bin:/bin:$PATH
 export GIT_OPTIONAL_LOCKS=0
 setopt extendedglob
@@ -19,9 +20,10 @@ cache=$HOME/.cache/repo-status/${root:t}
 mkdir -p $cache
 cd $root || exit 1
 
-FETCH_SECS=600 CI_PENDING_SECS=60 CI_DONE_SECS=1800
+FETCH_SECS=3600 FETCH_MAX=2 CI_PENDING_SECS=60 CI_DONE_SECS=1800 CI_RECENT_SECS=3600
+on_ac=0; pmset -g batt 2>/dev/null | grep -q 'AC Power' && on_ac=1
 
-age() { local m; m=$(zstat +mtime -- $1 2>/dev/null) || { echo 999999; return }; echo $(( EPOCHSECONDS - m )) }
+age() { local m; m=$(zstat +mtime -- $1 2>/dev/null) || { echo 999999999; return }; echo $(( EPOCHSECONDS - m )) }
 
 ago() {
   local s=$(( EPOCHSECONDS - $1 ))
@@ -46,6 +48,8 @@ ci_refresh() {
     mv $cache/$1.ci.tmp $cache/$1.ci
 }
 
+{
+fetch_due=()
 for d in */(N); do d=${d%/}; [[ -d $d/.jj ]] || continue
   # A = in @'s history (ahead), B = only in trunk (behind); e/c/d = empty/conflict/divergent
   marks=$(jj -R $d --ignore-working-copy log -r 'trunk()..@ | @..trunk()' --no-graph \
@@ -57,9 +61,9 @@ for d in */(N); do d=${d%/}; [[ -d $d/.jj ]] || continue
   a=(${(M)${(f)marks}:#A[^e]#}); ahead=$#a
   a=(${(M)${(f)marks}:#B*}); behind=$#a
 
-  if (( $(age $cache/$d.fetch) > FETCH_SECS )); then
-    touch $cache/$d.fetch
-    jj -R $d --ignore-working-copy git fetch --quiet >/dev/null 2>&1 &!
+  if (( on_ac )); then
+    fa=$(age $cache/$d.fetch)
+    (( fa >= FETCH_SECS )) && fetch_due+=("$fa"$'\t'"$d")
   fi
 
   if [[ -z $files ]] && (( ! ahead )); then
@@ -87,10 +91,17 @@ for d in */(N); do d=${d%/}; [[ -d $d/.jj ]] || continue
     cif=$cache/$d.ci
     # read would collapse empty tab-separated fields
     c=(); [[ -e $cif ]] && c=("${(@ps:\t:)$(<$cif)}")
-    a=$(age $cif)
-    # A pushed branch without a PR is usually about to get one, so poll it like pending CI.
-    if [[ $c[1] != $sha ]] || { [[ $c[2] == (pending|none) || -z $c[4] ]] && (( a > CI_PENDING_SECS )) } || (( a > CI_DONE_SECS )); then
-      [[ -e $cif ]] && touch $cif
+    a=$(age $cif) try_a=$(age $cif.try)
+    recent=$(( t > 0 && EPOCHSECONDS - t < CI_RECENT_SECS ))
+    # Poll fast while pending, or for 1h after activity if CI/PR hasn't appeared yet;
+    # .ci.try throttles retries when offline or gh fails, without clobbering last good .ci.
+    if (( try_a >= CI_PENDING_SECS )) && {
+      [[ $c[1] != $sha ]] ||
+      { [[ $c[2] == pending ]] && (( a >= CI_PENDING_SECS )) } ||
+      { (( recent )) && [[ $c[2] == none || -z $c[4] ]] && (( a >= CI_PENDING_SECS )) } ||
+      (( a >= CI_DONE_SECS ))
+    }; then
+      touch $cif.try
       ci_refresh $d $sha >/dev/null 2>&1 &!
     fi
     [[ $c[1] == $sha ]] && ci=("${(@)c[2,6]}")
@@ -103,7 +114,16 @@ for d in */(N); do d=${d%/}; [[ -d $d/.jj ]] || continue
     '{repo:$repo, path:$path, log:$log, desc:$desc, t:$t, files:($files|split("\n")|map(select(. != ""))),
       ahead:$ahead, behind:$behind, conflict:$conflict, divergent:$divergent, ci:$ci, ciurl:$ciurl,
       pr:$pr, prurl:$prurl, prstate:$prstate}'
-done | jq -cs 'sort_by(-.t)' > $cache/repos.json
+done
+if (( $#fetch_due )); then
+  fetch_due=(${(On)fetch_due})
+  for item in ${fetch_due[1,$FETCH_MAX]}; do
+    d=${item#*$'\t'}
+    touch $cache/$d.fetch
+    jj -R $d --ignore-working-copy git fetch --quiet >/dev/null 2>&1 &!
+  done
+fi
+} | jq -cs 'sort_by(-.t)' > $cache/repos.json
 
 # One Orca call covers every repo; agents are matched by worktree path.
 orca='{"result":{"worktrees":[]}}'

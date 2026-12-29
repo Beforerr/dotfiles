@@ -6,9 +6,9 @@ const LIVE_SECS = 300;
 export const style = `
   width: 460px;
   font: 12px Menlo, monospace; color: #eee;
-  background: rgba(20,20,24,.72); border-radius: 10px; padding: 10px 12px;
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(20,20,24,.86); border-radius: 10px; padding: 10px 12px;
   .repo { margin: 6px 0 2px; cursor: pointer; }
+  .refresh { cursor: pointer; }
   .live .name { color: #ffa94d; }
   .name { font-weight: bold; }
   .meta, .files { color: #999; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -25,6 +25,7 @@ const openOrca = (p) => `$HOME/.local/bin/orca-focus "${p}"`;
 const CI = { success: ["✓", "good"], failure: ["✗", "bad"], pending: ["…", "warn"] };
 const link = (url) => (e) => { e.stopPropagation(); url && run(`open "${url}"`); };
 const [ciMark, ciClass] = [(r) => (CI[r.ci] || [""])[0], (r) => (CI[r.ci] || [])[1]];
+const refreshCmd = (id) => `osascript -e 'tell application id "tracesOf.Uebersicht" to refresh widget id "${id}"'`;
 // Übersicht's shell lacks the brew/cargo PATH; failures open the log.
 const merge = (r, id) => (e) => {
   e.stopPropagation();
@@ -32,15 +33,28 @@ const merge = (r, id) => (e) => {
     export PATH=$HOME/.cargo/bin:/opt/homebrew/bin:$PATH
     cd "${r.path}" && $HOME/.local/bin/pr-merge ${r.pr} > "${r.log}" 2>&1 \
       && osascript -e 'display notification "${r.repo} #${r.pr} merged"' || open -t "${r.log}"
-    osascript -e 'tell application id "tracesOf.Uebersicht" to refresh widget id "${id}"'`);
+    ${refreshCmd(id)}`);
 };
 
 // Only offered for clean repos (nothing ahead of trunk), so `jj new` drops no work.
+// Re-verify right before advancing in case an agent started editing since the last scan.
 const advance = (r, id) => (e) => {
   e.stopPropagation();
-  run(`export PATH=$HOME/.cargo/bin:/opt/homebrew/bin:$PATH
-    jj -R "${r.path}" new 'trunk()' > "${r.log}" 2>&1 || open -t "${r.log}"
-    osascript -e 'tell application id "tracesOf.Uebersicht" to refresh widget id "${id}"'`);
+  run(`export PATH=$HOME/.cargo/bin:/opt/homebrew/bin:$PATH GIT_OPTIONAL_LOCKS=0
+    {
+      if [ -e "${r.path}/.git" ]; then
+        dirty=$(git -C "${r.path}" status --porcelain) || exit 1
+      else
+        dirty=$(jj -R "${r.path}" --ignore-working-copy diff -r @ --summary) || exit 1
+      fi
+      ahead=$(jj -R "${r.path}" --ignore-working-copy log -r 'trunk()..@ & ~empty()' --no-graph -T 'commit_id') || exit 1
+      if [ -n "$dirty" ] || [ -n "$ahead" ]; then
+        echo "Refused advance: ${r.repo} is no longer clean"
+        exit 1
+      fi
+      jj -R "${r.path}" new 'trunk()'
+    } > "${r.log}" 2>&1 || open -t "${r.log}"
+    ${refreshCmd(id)}`);
 };
 
 const badges = (r, id) => [
@@ -65,7 +79,7 @@ const ago = (s) =>
 // id: Übersicht widget id (file path with "/" and "." as "-"), for refresh after merge.
 export const widget = (root, id) => ({
   command: `$HOME/.local/bin/repo-status --json "${root}" 2>&1`,
-  refreshFrequency: 30000,
+  refreshFrequency: 60000,
   render: ({ output, error }) => render(output, error, root.split("/").pop(), id),
 });
 
@@ -79,7 +93,10 @@ const render = (output, error, name, id) => {
   const now = Date.now() / 1000;
   return (
     <div>
-      <div className="meta">{name}: {repos.length} with work · {new Date().toLocaleTimeString()} · click VS Code, ⌥-click Orca</div>
+      <div className="meta">
+        {name}: {repos.length} with work · {new Date().toLocaleTimeString()} · click VS Code, ⌥-click Orca
+        <span className="refresh" title="Refresh local status now" onClick={() => run(refreshCmd(id))}>↻</span>
+      </div>
       {lines.map((l, i) => <div key={i} className="meta bad" title={l}>{l}</div>)}
       {repos.map((r) => (
         <div key={r.repo} className={now - r.t < LIVE_SECS ? "live" : ""}
