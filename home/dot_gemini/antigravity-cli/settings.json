@@ -1,6 +1,6 @@
 {
   "allowNonWorkspaceAccess": true,
-  "model": "Gemini Neon (High)",
+  "model": "Gemini Neon (Medium)",
   "permissions": {
     "allow": [
       "command(typst)",
@@ -30,6 +30,7 @@
     "/Users/zijin/Library/CloudStorage/Box-Box/trips",
     "/Users/zijin/src/JuliaSpacePhysics/TsyganenkoModels.jl",
     "/Users/zijin/src/JuliaSpacePhysics/SolidHarmonicExpansions.jl",
-    "/Users/zijin/src/JuliaSpacePhysics/IRBEM.jl"
+    "/Users/zijin/src/JuliaSpacePhysics/IRBEM.jl",
+    "/Users/zijin/src/JuliaSpacePhysics/GOESData.jl"
   ]
 }

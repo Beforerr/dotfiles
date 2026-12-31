@@ -38,3 +38,4 @@ Omit model/effort flags to use each CLI's configured default unless overridden.
 
 - **Codex:** `codex exec -C <dir> -o <out.md> - < prompt.md` (defaults to read-only sandbox; `-s workspace-write` to edit; resume: `codex exec resume <id>`).
 - **Claude:** `claude -p [--add-dir <d1> ...] < prompt.md > <out.md>` (`--add-dir` is variadic — pipe prompt via stdin or use `--`; `--permission-mode plan` for strictly read-only; resume: `--session-id <uuid>` then `--resume <uuid>`).
+- **Antigravity (`agy`):** `agy --agent lean [--add-dir <d> ...] -p "$(cat prompt.md)" > <out.md>` (`-p` takes a string, not stdin; `--mode plan` for read-only, `--mode auto` to edit without prompting; resume: `--resume <id>` using `conversation_id` from `--output-format json`).
