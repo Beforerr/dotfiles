@@ -6,8 +6,14 @@ groups:
     - beforerr
     - Apartar
     - share
-    - travel
     - ELFIN_FLC_Wave
+    - ERG_ELFIN-dev
+  admin:
+    - travel
+    - faculty-search
+  ideas:
+    - AKR
+  archive:
     - cs_theory
     - energetic_particles
     - ion_scattering_by_SWD
@@ -15,8 +21,7 @@ groups:
     - CurrentSheetTestParticle
     - dmsp_elfin
     - SPEDAS_paper
-    - AKR
-    - faculty-search
+    - UCLA-thesis
   julia:
     - ~/src/contrib/TestParticle.jl
     - ~/src/JuliaPlasma/PlasmaFormulary.jl
@@ -36,28 +41,43 @@ trees:
     url: "https://github.com/Beforerr/Apartar.git"
   share:
     url: "https://github.com/Beforerr/project-share.git"
-  travel:
-    url: "https://github.com/Beforerr/travel"
-  cs_theory:
-    url: "https://github.com/Beforerr/cs_theory.git"
-  energetic_particles:
-    url: "https://github.com/Beforerr/energetic_particles.git"
-  ion_scattering_by_SWD:
-    url: "https://github.com/Beforerr/ion_scattering_by_SWD.git"
-  psp_conjunction:
-    url: "https://github.com/Beforerr/psp_conjunction.git"
-  dmsp_elfin:
-    url: "https://github.com/Beforerr/dmsp_elfin.git"
   ELFIN_FLC_Wave:
     url: https://github.com/Beforerr/ELFIN_FLC_Wave
+  ERG_ELFIN-dev:
+    url: "https://github.com/Beforerr/ERG_ELFIN-dev.git"
+  travel:
+    path: admin/travel
+    url: "https://github.com/Beforerr/travel"
+  faculty-search:
+    path: admin/faculty-search
+    url: "https://github.com/Beforerr/faculty-search"
+  AKR:
+    path: ideas/AKR
+    url: "https://github.com/Beforerr/AKR"
+  cs_theory:
+    path: archive/cs_theory
+    url: "https://github.com/Beforerr/cs_theory.git"
+  energetic_particles:
+    path: archive/energetic_particles
+    url: "https://github.com/Beforerr/energetic_particles.git"
+  ion_scattering_by_SWD:
+    path: archive/ion_scattering_by_SWD
+    url: "https://github.com/Beforerr/ion_scattering_by_SWD.git"
+  psp_conjunction:
+    path: archive/psp_conjunction
+    url: "https://github.com/Beforerr/psp_conjunction.git"
+  dmsp_elfin:
+    path: archive/dmsp_elfin
+    url: "https://github.com/Beforerr/dmsp_elfin.git"
   SPEDAS_paper:
+    path: archive/SPEDAS_paper
     url: https://github.com/Beforerr/SPEDAS_paper
   CurrentSheetTestParticle:
+    path: archive/CurrentSheetTestParticle
     url: "https://github.com/Beforerr/CurrentSheetTestParticle.git"
-  AKR:
-    url: "https://github.com/Beforerr/AKR"
-  faculty-search:
-    url: "https://github.com/Beforerr/faculty-search"
+  UCLA-thesis:
+    path: archive/UCLA-thesis
+    url: "https://github.com/Beforerr/UCLA-thesis.git"
   ~/src/Beforerr/workflows:
     url: "https://github.com/Beforerr/workflows.git"
   ~/src/Beforerr/Beforerr.m:
